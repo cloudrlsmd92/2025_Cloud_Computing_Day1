@@ -1,0 +1,2 @@
+drop tls any any -> any any (tls.sni; content:"ifconfig.io"; ssl_state:client_hello; startswith; nocase; endswith; msg:"matching TLS denylisted FQDNs"; flow:to_server, established; sid:22; rev:1; priority:1;)
+drop http any any -> any any (http.host; content:"ifconfig.io"; startswith; endswith; msg:"matching HTTP denylisted FQDNs"; flow:to_server, established; sid:33; rev:1; priority:2;)

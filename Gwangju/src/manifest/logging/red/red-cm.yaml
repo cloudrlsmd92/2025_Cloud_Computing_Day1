@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: red-fluent-bit-config
+  namespace: amazon-cloudwatch
+data:
+  fluent-bit.conf: |
+    [SERVICE]
+        Flush               1
+        Grace               5
+        Daemon              off
+        Log_Level           info
+
+    [INPUT]
+        Name                tail
+        Path                /log/red.log
+        Tag                 red
+        Refresh_Interval    10
+        Mem_Buf_Limit       50MB
+        Skip_Long_Lines     On
+
+    [FILTER]
+        Name                grep
+        Match               *red*
+        Exclude             log /.*health.*/
+        Exclude             log /.*health.*/
+        Exclude             log .*health.*
+
+    [OUTPUT]
+        Name                cloudwatch_logs
+        Match               *
+        region              ap-northeast-2
+        log_group_name      /gj2025/app/red
+        log_stream_name     app-red-logs
+        auto_create_group   true

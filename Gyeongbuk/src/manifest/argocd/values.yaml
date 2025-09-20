@@ -1,0 +1,61 @@
+installCRDs: false
+
+configs:
+  cm:
+    accounts.image-updater: apiKey
+    timeout.reconciliation: 60s
+  rbac:
+    policy.csv: |
+      p, role:image-updater, applications, get, */*, allow
+      p, role:image-updater, applications, update, */*, allow
+      g, image-updater, role:image-updater
+    policy.default: role.readonly
+  params:
+    server.insecure: true
+
+controller:
+  nodeSelector: 
+    skills: addon
+
+repoServer:
+  serviceAccount:
+    create: false
+    name: argocd-repo-s3
+  initContainers:
+    - name: helm-aws-s3
+      image: alpine/helm:3.15.4
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+      volumeMounts:
+        - name: helm-working-dir
+          mountPath: /helm-working-dir
+
+      env:
+        - name: HELM_CACHE_HOME
+          value: /helm-working-dir
+        - name: HELM_CONFIG_HOME
+          value: /helm-working-dir
+        - name: HELM_DATA_HOME
+          value: /helm-working-dir
+      command: [ "/bin/sh", "-c" ]
+      args:
+        - apk --no-cache add curl;
+          helm plugin install https://github.com/hypnoglow/helm-s3.git;
+          rm -rf /helm-working-dir/plugins/https-github.com-hypnoglow-helm-s3.git;
+          helm repo add skills-app s3://S3_BUCKET/app/;
+          helm repo update;
+  nodeSelector: 
+    skills: addon
+
+server:
+  nodeSelector: 
+    skills: addon
+
+dex:
+  nodeSelector: 
+    skills: addon
+
+redis:
+  nodeSelector: 
+    skills: addon

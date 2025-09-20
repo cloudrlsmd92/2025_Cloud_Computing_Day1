@@ -1,0 +1,54 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: gj2025-eks-cluster
+  version: "1.32"
+  region: ap-northeast-2
+
+cloudWatch:
+  clusterLogging:
+    enableTypes: ["*"]
+
+iam:
+  withOIDC: true
+  serviceAccounts:
+  - metadata:
+      name: aws-load-balancer-controller
+      namespace: kube-system
+    wellKnownPolicies:
+      awsLoadBalancerController: true
+  - metadata:
+      name: cert-manager
+      namespace: cert-manager
+    wellKnownPolicies:
+      certManager: true
+
+vpc:
+  securityGroup: sg_id
+  subnets:
+    private:
+      ap-northeast-2a: { id: private_a }
+      ap-northeast-2b: { id: private_b }
+  clusterEndpoints:
+    publicAccess: false
+    privateAccess: true
+      
+managedNodeGroups:
+  - name: gj2025-eks-app-nodegroup
+    labels: { gj2025: app }
+    instanceName: gj2025-eks-app-node
+    instanceType: t3.medium
+    desiredCapacity: 2
+    minSize: 2
+    maxSize: 20
+    privateNetworking: true
+
+  - name: gj2025-eks-addon-nodegroup
+    labels: { gj2025: addon }
+    instanceName: gj2025-eks-addon-node
+    instanceType: t3.medium
+    desiredCapacity: 2
+    minSize: 2
+    maxSize: 20
+    privateNetworking: true

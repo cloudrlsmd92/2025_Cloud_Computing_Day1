@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: green-fluent-bit-config
+  namespace: amazon-cloudwatch
+data:
+  fluent-bit.conf: |
+    [SERVICE]
+        Flush               1
+        Grace               5
+        Daemon              off
+        Log_Level           info
+
+    [INPUT]
+        Name                tail
+        Path                /log/green.log
+        Tag                 green
+        Refresh_Interval    10
+        Mem_Buf_Limit       50MB
+        Skip_Long_Lines     On
+
+    [FILTER]
+        Name                grep
+        Match               *green*
+        Exclude             log /.*health.*/
+        Exclude             log /.*health.*/
+        Exclude             log .*health.*
+
+    [OUTPUT]
+        Name                cloudwatch_logs
+        Match               *
+        region              ap-northeast-2
+        log_group_name      /gj2025/app/green
+        log_stream_name     app-green-logs
+        auto_create_group   true

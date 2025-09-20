@@ -1,0 +1,71 @@
+[
+    {
+        "name": "log-router",
+        "image": "${firelens_ecr_url}:green",
+        "essential": true,
+        "firelensConfiguration": {
+            "type": "fluentbit",
+            "options": {
+                "config-file-type": "file",
+                "config-file-value": "/extra.conf",
+                "enable-ecs-log-metadata": "true"
+            }
+        },
+        "logConfiguration": {
+            "logDriver": "awslogs",
+            "options": {
+                "awslogs-group": "/ws25/logs/log-router",
+                "awslogs-create-group": "true",
+                "awslogs-region": "${region}",
+                "awslogs-stream-prefix": "firelens"
+            }
+        }
+    },
+    {
+        "name": "ws25-green-cnt",
+        "image": "${green_ecr_url}:v1.0.0",
+        "cpu": 1024,
+        "memory": 1024,
+        "portMappings": [
+            {
+                "containerPort": 8080,
+                "hostPort": 8080
+            }
+        ],
+        "healthCheck": {
+            "command": [
+                "CMD-SHELL",
+                "curl -fLs http://localhost:8080/health || exit 1"
+            ],
+            "interval": 5,
+            "timeout": 2,
+            "retries": 1,
+            "startPeriod": 0
+        },
+        "secrets": [
+            {
+                "name": "DB_USER",
+                "valueFrom": "${db_secrets_manager_arn}:DB_USER::"
+            },
+            {
+                "name": "DB_PASSWD",
+                "valueFrom": "${db_secrets_manager_arn}:DB_PASSWD::"
+            },
+            {
+                "name": "DB_URL",
+                "valueFrom": "${db_secrets_manager_arn}:DB_URL::"
+            }
+        ],
+        "essential": true,
+        "logConfiguration": {
+            "logDriver": "awsfirelens",
+            "options": {
+                "log_group_name": "/ws25/logs/green",
+                "log_stream_prefix": "Green-$${ECS_TASK_ID}",
+                "region": "${region}",
+                "auto_create_group": "true",
+                "Name": "cloudwatch_logs"
+            }
+        }
+    }
+]

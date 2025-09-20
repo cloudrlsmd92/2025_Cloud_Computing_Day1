@@ -1,0 +1,88 @@
+﻿{
+    "family": "ws25-ecs-green-taskdef",
+    "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/ecs-task-execution-role",
+    "networkMode": "awsvpc",
+    "requiresCompatibilities": [
+        "EC2"
+    ],
+    "cpu": "1024",
+    "memory": "1024",
+    "runtimePlatform": {
+        "cpuArchitecture": "X86_64",
+        "operatingSystemFamily": "LINUX"
+    },
+    "containerDefinitions": [
+        {
+            "name": "log-router",
+            "image": "LOG_IMAGE",
+            "essential": true,
+            "firelensConfiguration": {
+                "type": "fluentbit",
+                "options": {
+                    "config-file-type": "file",
+                    "config-file-value": "/extra.conf",
+                    "enable-ecs-log-metadata": "true"
+                }
+            },
+            "logConfiguration": {
+                "logDriver": "awslogs",
+                "options": {
+                    "awslogs-group": "/ws25/logs/log-router",
+                    "awslogs-create-group": "true",
+                    "awslogs-region": "REGION_CODE",
+                    "awslogs-stream-prefix": "firelens"
+                }
+            }
+        },
+        {
+            "name": "ws25-green-cnt",
+            "image": "APP_IMAGE",
+            "cpu": 1024,
+            "memory": 1024,
+            "portMappings": [
+                {
+                    "name": "green-8080",
+                    "containerPort": 8080,
+                    "hostPort": 8080,
+                    "protocol": "tcp",
+                    "appProtocol": "http"
+                }
+            ],
+            "healthCheck": {
+                "command": [
+                    "CMD-SHELL",
+                    "curl -fLs http://localhost:8080/health || exit 1"
+                ],
+                "interval": 5,
+                "timeout": 2,
+                "retries": 1,
+                "startPeriod": 0
+            },
+            "secrets": [
+                {
+                    "name": "DB_USER",
+                    "valueFrom": "SECRET_ARN:DB_USER::"
+                },
+                {
+                    "name": "DB_PASSWD",
+                    "valueFrom": "SECRET_ARN:DB_PASSWD::"
+                },
+                {
+                    "name": "DB_URL",
+                    "valueFrom": "SECRET_ARN:DB_URL::"
+                }
+            ],
+            "essential": true,
+            "logConfiguration": {
+                "logDriver": "awsfirelens",
+                "options": {
+                    "log_group_name": "/ws25/logs/green",
+                    "log_stream_prefix": "Green-${ECS_TASK_ID}",
+                    "region": "REGION_CODE",
+                    "auto_create_group": "true",
+                    "Name": "cloudwatch_logs"
+                }
+            }
+        }
+    ]
+}

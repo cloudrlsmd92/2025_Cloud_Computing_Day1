@@ -1,0 +1,16 @@
+{
+  "installCRDs": true,
+  "nodeSelector": {
+    "gj2025": "addon"
+  },
+  "webhook": {
+    "nodeSelector": {
+      "gj2025": "addon"
+    }
+  },
+  "certController": {
+    "nodeSelector": {
+      "gj2025": "addon"
+    }
+  }
+}

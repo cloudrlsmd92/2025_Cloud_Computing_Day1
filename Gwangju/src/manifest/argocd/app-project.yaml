@@ -1,0 +1,38 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: green
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/GITHUB_USER/gj2025-repository.git
+    targetRevision: gitops-green
+    path: .
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: skills
+  syncPolicy:
+    automated:
+      prune: true
+      allowEmpty: true
+
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: red
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/GITHUB_USER/gj2025-repository.git
+    targetRevision: gitops-red
+    path: .
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: skills
+  syncPolicy:
+    automated:
+      prune: true
+      allowEmpty: true

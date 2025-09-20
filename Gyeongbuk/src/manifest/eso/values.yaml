@@ -1,0 +1,16 @@
+{
+  "installCRDs": true,
+  "nodeSelector": {
+    "skills": "addon"
+  },
+  "webhook": {
+    "nodeSelector": {
+      "skills": "addon"
+    }
+  },
+  "certController": {
+    "nodeSelector": {
+      "skills": "addon"
+    }
+  }
+}

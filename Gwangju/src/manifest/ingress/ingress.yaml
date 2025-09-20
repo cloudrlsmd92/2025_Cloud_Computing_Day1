@@ -1,0 +1,53 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: skills-ing
+  namespace: skills
+  annotations:
+    alb.ingress.kubernetes.io/load-balancer-name: gj2025-app-alb
+    # alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/scheme: internal
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}]'
+    alb.ingress.kubernetes.io/security-groups: sg_id
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: '5'
+    alb.ingress.kubernetes.io/healthcheck-timeout-seconds: '3'
+    alb.ingress.kubernetes.io/healthy-threshold-count: '3'
+    alb.ingress.kubernetes.io/unhealthy-threshold-count: '2'
+    alb.ingress.kubernetes.io/target-group-attributes: deregistration_delay.timeout_seconds=30
+    alb.ingress.kubernetes.io/actions.targets: >
+      {"type":"forward","forwardConfig":{"targetGroups":[{"serviceName":"green-svc-blue","servicePort":8080,"weight":50},{"serviceName":"red-svc-blue","servicePort":8080,"weight":50}]}}
+    alb.ingress.kubernetes.io/actions.response-404: >
+      {"type":"fixed-response","fixedResponseConfig":{"contentType":"text/plain","statusCode":"404","messageBody":"404 Not Found"}}
+spec:
+  ingressClassName: alb
+  rules:
+  - http:
+      paths:
+      - path: /green
+        pathType: Prefix
+        backend:
+          service:
+            name: green-svc-blue
+            port:
+              number: 8080
+      - path: /red
+        pathType: Prefix
+        backend:
+          service:
+            name: red-svc-blue
+            port:
+              number: 8080
+      - path: /health
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: targets
+            port:
+              name: use-annotation
+  defaultBackend:
+      service:
+        name: response-404
+        port:
+          name: use-annotation
